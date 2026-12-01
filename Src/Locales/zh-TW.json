@@ -250,7 +250,7 @@
     "deduplicate": "移除重複",
     "removeInvalid": "按測試結果移除無效",
     "moveGroup": "移至訂閱分組",
-    "timeout": "逾時",
+    "connectionTestFailed": "連線測試失敗",
     "delayUntested": "未測試",
     "noProfile": "沒有設定檔",
     "regexHint": "別名篩選支援 ServiceLib 正規表示式",

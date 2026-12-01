@@ -2,6 +2,32 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createSourceHarness } from './helpers/loadSource.mjs'
 
+test('the delay column shows the same failure for live and stored negative results', async t => {
+  const harness = createSourceHarness()
+  t.after(() => harness.dispose())
+  let savedDelay = 0
+  const { useProfiles } = harness.loadSource('Src/Composables/useProfiles.ts')
+  const profiles = harness.setup(() => useProfiles({
+    t: key => key,
+    queryPath: path => path,
+    data: async () => [{ indexId: 'fixture-a', delay: savedDelay }],
+  }))
+  const { applySpeedTestResult, formatDelay } = profiles.nodesPageActions
+  const displayedDelay = () => formatDelay(profiles.profiles.value[0].delay)
+
+  await profiles.loadProfiles()
+  assert.equal(displayedDelay(), 'nodes.delayUntested')
+  applySpeedTestResult({ indexId: 'fixture-a', delay: -1 })
+  assert.equal(displayedDelay(), 'nodes.connectionTestFailed')
+  applySpeedTestResult({ indexId: 'fixture-a', speed: 8, delay: null })
+  assert.equal(displayedDelay(), 'nodes.connectionTestFailed')
+  savedDelay = -1
+  await profiles.loadProfiles()
+  assert.equal(displayedDelay(), 'nodes.connectionTestFailed')
+  applySpeedTestResult({ indexId: 'fixture-a', delay: 42 })
+  assert.equal(displayedDelay(), '42')
+})
+
 test('a profiles response started before SSE results cannot overwrite the new delay and speed', async t => {
   const harness = createSourceHarness()
   t.after(() => harness.dispose())

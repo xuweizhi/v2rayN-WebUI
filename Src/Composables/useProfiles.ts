@@ -618,7 +618,7 @@ export function useProfiles(options: ApiServices & {
   }
 
   function formatDelay(value: number) {
-    if (value < 0) return t('nodes.timeout')
+    if (value < 0) return t('nodes.connectionTestFailed')
     if (!value) return t('nodes.delayUntested')
     return String(value)
   }

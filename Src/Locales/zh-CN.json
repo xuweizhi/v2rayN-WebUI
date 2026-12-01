@@ -284,7 +284,7 @@
     "profileSaved": "节点已保存",
     "profilesImported": "已导入 {count} 个节点",
     "delayUntested": "未测试",
-    "timeout": "超时",
+    "connectionTestFailed": "连接测试失败",
     "noProfile": "配置项列表为空",
     "publicKey": "公钥",
     "shortId": "Short ID",

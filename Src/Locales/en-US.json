@@ -279,7 +279,7 @@
     "allowInsecure": "Allow insecure certificate",
     "profilesImported": "Imported {count} profile(s)",
     "delayUntested": "Untested",
-    "timeout": "Timeout",
+    "connectionTestFailed": "Connection test failed",
     "noProfile": "No configurations",
     "regexHint": "Remarks filter uses ServiceLib regular expressions",
     "publicKey": "Public key",

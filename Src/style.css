@@ -326,8 +326,9 @@ body:has(.core-panel-shade) { overflow: hidden; }
 .current-marker { width: 12px; height: 12px; margin-right: 5px; color: var(--success); vertical-align: -2px; }
 .number-cell { text-align: right; font-variant-numeric: tabular-nums; }
 .profile-table th.number-header { text-align: right; }
-.delay-cell { color: var(--success) !important; }
-.delay-cell.bad { color: var(--danger) !important; }
+.profile-table .delay-cell { color: var(--text-muted); }
+.profile-table .delay-cell.good { color: var(--success); }
+.profile-table .delay-cell.bad { color: var(--danger); }
 .row-actions { gap: var(--space-1); white-space: nowrap; }
 .row-more { display: inline-flex; }
 .profile-table th.actions-cell, .profile-table td.row-actions { display: none; }
@@ -952,4 +953,5 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .nodes-page-toolbar .toolbar-main { width: 100%; }
   .main-nav > .nav-tab { font-size: var(--font-caption); line-height: 1.2; white-space: normal; overflow-wrap: anywhere; }
   .profile-table td.node-metric { flex-direction: column; align-items: flex-start; gap: 0; white-space: nowrap; }
+  .profile-table td.delay-cell.bad { white-space: normal; }
 }

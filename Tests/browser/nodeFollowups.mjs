@@ -23,6 +23,7 @@ try {
     })
     const fixture = applicationFixtures()
     fixture['/api/profiles'] = Array.from({ length: 80 }, (_, index) => ({ ...fixture['/api/profiles'][0], indexId: `fixture-${index}`, remarks: `Synthetic node ${index}`, address: '198.51.100.10', isCurrent: index === 10, delay: 10, speed: 0 }))
+    fixture['/api/profiles'][10].delay = -1
     fixture['/api/auth/sse-ticket'] = { ticket: 'fixture-ticket' }
     let holdProfiles = false
     const releases = []
@@ -43,6 +44,9 @@ try {
     await page.goto(base)
     await page.locator('[data-profile-id="fixture-79"]').waitFor({ state: 'attached' })
     const row = page.locator('[data-profile-id="fixture-10"]')
+    const delayCell = row.locator('.delay-cell')
+    assert.equal(await delayCell.innerText(), 'Connection test failed')
+    assert.ok(await delayCell.evaluate(cell => cell.scrollWidth <= cell.clientWidth + 1), 'failure text fits within the delay column')
     if (width > 760) {
       await page.locator('.table-wrap').evaluate(wrap => {
         const row = wrap.querySelector('[data-profile-id="fixture-10"]')
