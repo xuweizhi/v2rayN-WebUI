@@ -53,7 +53,11 @@
     "proxy": "Proxy is running",
     "off": "Stopped"
   },
-  "header": { "language": "Language", "more": "More", "coreStatus": "Core & status" },
+  "header": {
+    "language": "Language",
+    "more": "More",
+    "coreStatus": "Core & status"
+  },
   "theme": {
     "label": "Theme",
     "system": "Follow system",
@@ -658,7 +662,8 @@
     "coreTypesHint": "Map configuration protocols to their default Core.",
     "saveAll": "Save settings",
     "allSaved": "Settings saved",
-    "coreApplyFailed": "Settings were saved, but Core could not apply them. The running and configured ports may differ."
+    "coreApplyFailed": "Settings were saved, but Core could not apply them. The running and configured ports may differ.",
+    "appearanceTab": "Appearance"
   },
   "templates": {
     "title": "Full config template settings",
@@ -674,7 +679,13 @@
   },
   "maintenance": {
     "title": "Updates and backup",
-    "coreNames": { "xray": "Xray", "mihomo": "Mihomo", "singBox": "sing-box", "v2rayN": "v2rayN", "other": "Core" },
+    "coreNames": {
+      "xray": "Xray",
+      "mihomo": "Mihomo",
+      "singBox": "sing-box",
+      "v2rayN": "v2rayN",
+      "other": "Core"
+    },
     "updateSettings": "Update options",
     "saveUpdateSettings": "Save update options",
     "includeCoreUpdate": "Include this Core update",
@@ -913,5 +924,92 @@
     "raw": "RAW",
     "quic": "QUIC",
     "grpc": "gRPC"
+  },
+  "appearance": {
+    "workshop": "Appearance",
+    "cardTitle": "Appearance & Personalization",
+    "cardDesc": "Switch UI style, navigation layout, theme, accent color, density, font family, and font size. Changes apply immediately and are saved in this browser without altering backend settings.",
+    "resetDefault": "Reset Defaults",
+    "uiStyle": "UI Style",
+    "accentColor": "Accent Color",
+    "primaryColor": "Primary",
+    "secondaryColor": "Secondary",
+    "navLayout": "Navigation",
+    "fontFamily": "Font Family",
+    "fontSize": "Font Size",
+    "themeMode": "Theme Mode",
+    "uiDensity": "Density",
+    "decreaseFontSize": "Decrease font size",
+    "increaseFontSize": "Increase font size",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "webFontBadge": "Web Font",
+    "removeFontPreset": "Remove font preset {name}",
+    "addFontPreset": "+ Add Preset",
+    "addFontPresetTitle": "Add a reusable font preset",
+    "customFontInputLabel": "Custom font family",
+    "customFontPlaceholder": "Enter CSS font-family, e.g. \"Inter\", sans-serif",
+    "saveAsPreset": "Save Preset",
+    "resetFont": "Reset Font",
+    "creatorTitle": "New Font Preset",
+    "creatorHint": "Supports locally installed fonts or an optional Web font CSS URL.",
+    "creatorName": "Preset Name",
+    "creatorNamePlaceholder": "e.g. LXGW WenKai",
+    "creatorFamily": "CSS font-family",
+    "creatorFamilyPlaceholder": "e.g. \"LXGW WenKai\", \"Inter\", sans-serif",
+    "creatorUrl": "Web Font CSS URL (optional)",
+    "creatorUrlPlaceholder": "https://fonts.googleapis.com/css2?family=... or /fonts.css",
+    "livePreview": "Live Preview",
+    "previewSample": "Aa Hello World · v2rayN Web 0123456789",
+    "saveAndApply": "Save & Apply",
+    "styles": {
+      "modern": "Modern",
+      "modernDesc": "Soft ambient glow, subtle elevation, and clear depth",
+      "glass": "Glass",
+      "glassDesc": "Aurora backdrop, translucent frosted surfaces, crisp highlights",
+      "minimal": "Minimal",
+      "minimalDesc": "Clean flat Swiss precision with crisp borders",
+      "cyber": "Cyber",
+      "cyberDesc": "Dot matrix backdrop, sharp edges, and neon accents"
+    },
+    "layouts": {
+      "topnav": "Top Nav",
+      "sidebar": "Sidebar"
+    },
+    "densities": {
+      "comfortable": "Comfortable",
+      "compact": "Compact"
+    },
+    "colors": {
+      "blue": "Ocean Blue",
+      "emerald": "Emerald",
+      "indigo": "Indigo",
+      "cyan": "Cyan",
+      "purple": "Purple",
+      "rose": "Rose",
+      "amber": "Amber",
+      "custom": "Custom"
+    },
+    "fonts": {
+      "system": "System",
+      "modern": "Modern Sans",
+      "rounded": "Rounded",
+      "serif": "Serif",
+      "mono": "Monospace",
+      "custom": "Custom"
+    },
+    "fontSizes": {
+      "small": "Small",
+      "standard": "Standard",
+      "large": "Large",
+      "xlarge": "XL"
+    },
+    "fontErrors": {
+      "nameRequired": "Please enter a preset name",
+      "familyRequired": "Please enter a CSS font-family",
+      "limitReached": "You can add up to {max} custom font presets",
+      "duplicate": "This font-family already exists in presets",
+      "invalidUrl": "Stylesheet URL must start with https://, http://, or /"
+    }
   }
 }

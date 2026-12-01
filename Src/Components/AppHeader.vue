@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import type { UiProps } from './types'
 import UiIcon from './UiIcon.vue'
 import AppNavigation from './Shell/AppNavigation.vue'
+import AppearancePopover from './AppearancePopover.vue'
 
 const { t } = useI18n()
 const props = defineProps<UiProps>()
@@ -59,6 +60,12 @@ onUnmounted(() => {
     <label class="header-control-field"><span>{{ t('theme.label') }}</span><select :value="state.themePreference" class="theme-select" :aria-label="t('theme.label')" @change="actions.setTheme(($event.target as HTMLSelectElement).value)">
       <option value="system">{{ t('theme.system') }}</option><option value="light">{{ t('theme.light') }}</option><option value="dark">{{ t('theme.dark') }}</option>
     </select></label>
+    <AppearancePopover
+      v-if="state.appearance"
+      :value="state.appearance"
+      @change="actions.updateAppearance"
+      @reset="actions.resetAppearance"
+    />
     <button v-if="state.authenticated" class="tool-button" :aria-label="t('common.refresh')" :title="t('common.refresh')" :disabled="state.loading" @click="actions.refreshBase"><UiIcon name="refresh" /><span class="header-refresh-label">{{ t('common.refresh') }}</span></button>
     <button v-if="state.authenticated" class="tool-button" @click="actions.disconnect">{{ t('auth.disconnect') }}</button>
   </div>

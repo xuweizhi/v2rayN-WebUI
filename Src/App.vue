@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppHeader from './Components/AppHeader.vue'
 import AppShell from './Components/Shell/AppShell.vue'
+import AppSidebar from './Components/Shell/AppSidebar.vue'
 import ModalHost from './Components/Shell/ModalHost.vue'
 import SessionScreen from './Features/Session/SessionScreen.vue'
 import NodeContextMenu from './Features/Profiles/NodeContextMenu.vue'
@@ -32,14 +33,14 @@ import { useSession } from './Composables/useSession'
 import { useSettings } from './Composables/useSettings'
 import { useSubscriptions } from './Composables/useSubscriptions'
 import { useTemplates } from './Composables/useTemplates'
-import { useTheme } from './Composables/useTheme'
+import { useAppearance } from './Composables/useAppearance'
 import { readStoredValue, writeStoredValue } from './Composables/browserStorage'
 import type { Dict } from './Composables/types'
 import { useBackend } from './Composables/useBackend'
 import { normalizeApiBase, networkFailureKey } from './Composables/apiEndpoint'
 
 const { t, locale } = useI18n()
-const theme = useTheme()
+const appearance = useAppearance()
 const backend = useBackend()
 // Old unscoped tokens have no trustworthy Backend identity; require a fresh login.
 try { localStorage.removeItem('v2rayn-web-token') } catch { /* Storage may be blocked. */ }
@@ -251,8 +252,8 @@ function formatBytes(value: number | null | undefined) {
   return `${amount.toFixed(unit === 0 ? 0 : 1)} ${units[unit]}`
 }
 
-const headerState = reactive({ navItems, brandIconSrc, brandIconTitle, activePage, subscriptions: subscriptions.subscriptions, authenticated, locale, loading, themePreference: theme.preference })
-const headerActions = { navigate, refreshBase, disconnect, setTheme: theme.setPreference, openCorePanel: () => { showCorePanel.value = true } }
+const headerState = reactive({ navItems, brandIconSrc, brandIconTitle, activePage, subscriptions: subscriptions.subscriptions, authenticated, locale, loading, themePreference: appearance.themePreference, appearance: appearance.settings })
+const headerActions = { navigate, refreshBase, disconnect, setTheme: appearance.setTheme, updateAppearance: appearance.update, resetAppearance: appearance.reset, toggleSidebar: appearance.toggleSidebar, openCorePanel: () => { showCorePanel.value = true } }
 const runtimeStripState = reactive({ status: runtime.status, currentProfile, activeRoutingId: routing.activeRoutingId, routes: routing.routes, busy: runtime.busy })
 const runtimeStripActions = { activateRoute, coreAction: runtime.coreAction }
 const connectionStripState = runtime.connectionStripState
@@ -266,9 +267,11 @@ const routingPageState = routing.routingPageState
 const routingPageActions = routing.routingPageActions
 const dnsPageState = dns.dnsPageState
 const dnsPageActions = dns.dnsPageActions
-const settingsPageState = settings.settingsPageState
+const settingsPageState = Object.assign(settings.settingsPageState, { appearance: appearance.settings })
 const settingsPageActions = {
   ...settings.settingsPageActions,
+  updateAppearance: appearance.update,
+  resetAppearance: appearance.reset,
   async hostBypass(enabled?: boolean) {
     if (!backend.isSameOrigin()) return null
     const init = enabled === undefined ? {} : { method: 'PUT', body: { enabled } }
@@ -374,6 +377,7 @@ onMounted(async () => {
   <AppShell :ready="shellReady" :authenticated="authenticated" @dismiss-context="contextMenu = null">
     <template #setup><SessionScreen :state="sessionScreenState" :actions="sessionScreenActions" /></template>
     <template #header><AppHeader :state="headerState" :actions="headerActions" /></template>
+    <template #sidebar><AppSidebar :state="headerState" :actions="headerActions" /></template>
     <template #login><SessionScreen :state="sessionScreenState" :actions="sessionScreenActions" /></template>
     <template #status>
       <CoreStatus :runtime-state="runtimeStripState" :runtime-actions="runtimeStripActions" :connection-state="connectionStripState" :connection-actions="connectionStripActions" :open="showCorePanel" @close="showCorePanel = false" />

@@ -6,6 +6,7 @@ import UiCheckbox from '../UiCheckbox.vue'
 import SaveBar from '../SaveBar.vue'
 import V2rayaBypass from '../V2rayaBypass.vue'
 import PageFeedback from '../UI/PageFeedback.vue'
+import AppearanceSettingsCard from '../AppearanceSettingsCard.vue'
 import { useDraftState } from '../../UI/useDraftState'
 
 const { t } = useI18n()
@@ -19,6 +20,7 @@ const tabs = [
   { id: 'application', key: 'settings.application' },
   { id: 'speedtest', key: 'settings.speedtest' },
   { id: 'coreTypes', key: 'settings.coreTypes' },
+  { id: 'appearance', key: 'settings.appearanceTab' },
 ]
 </script>
 
@@ -59,8 +61,15 @@ const tabs = [
       <label>{{ t('settings.speedTimeout') }}<select v-model.number="state.speedForm.speedTestTimeout"><option v-if="!state.settings.options?.speedTestTimeouts?.includes(state.speedForm.speedTestTimeout)" :value="state.speedForm.speedTestTimeout">{{ state.speedForm.speedTestTimeout }}</option><option v-for="value in state.settings.options?.speedTestTimeouts || []" :key="value" :value="value">{{ value }}</option></select></label><label>{{ t('settings.mixedConcurrency') }}<select v-model.number="state.speedForm.mixedConcurrencyCount"><option v-if="!state.settings.options?.mixedConcurrencyCounts?.includes(state.speedForm.mixedConcurrencyCount)" :value="state.speedForm.mixedConcurrencyCount">{{ state.speedForm.mixedConcurrencyCount }}</option><option v-for="value in state.settings.options?.mixedConcurrencyCounts || []" :key="value" :value="value">{{ value }}</option></select></label><label>{{ t('settings.speedUrl') }}<input v-model="state.speedForm.speedTestUrl" list="speed-test-urls" /><datalist id="speed-test-urls"><option v-for="value in state.settings.options?.speedTestUrls || []" :key="value" :value="value" /></datalist></label><label>{{ t('settings.pingUrl') }}<input v-model="state.speedForm.speedPingTestUrl" list="speed-ping-urls" /><datalist id="speed-ping-urls"><option v-for="value in state.settings.options?.speedPingTestUrls || []" :key="value" :value="value" /></datalist></label><label>{{ t('settings.ipApiUrl') }}<input v-model="state.speedForm.ipapiUrl" list="speed-ipapi-urls" /><datalist id="speed-ipapi-urls"><option v-for="value in state.settings.options?.ipapiUrls || []" :key="value" :value="value" /></datalist></label><label>{{ t('settings.udpTarget') }}<input v-model="state.speedForm.udpTestTarget" list="speed-udp-targets" /><datalist id="speed-udp-targets"><option v-for="value in state.settings.options?.udpTestTargets || []" :key="value" :value="value" /></datalist></label>
     </div></section>
 
-    <section v-else class="settings-section form-section"><div class="settings-subsection"><div class="section-heading"><div><h2>{{ t('settings.coreTypes') }}</h2><small>{{ t('settings.coreTypesHint') }}</small></div></div><div class="mapping-list"><div v-for="mapping in state.settings.coreTypes || []" :key="mapping.configType" class="mapping-row"><span>{{ mapping.configType }}</span><select v-model="mapping.coreType"><option v-for="core in state.coreTypes" :key="core" :value="core">{{ core === 'sing_box' ? 'sing-box' : core }}</option></select></div></div></div></section>
+    <section v-else-if="activeTab === 'coreTypes'" class="settings-section form-section"><div class="settings-subsection"><div class="section-heading"><div><h2>{{ t('settings.coreTypes') }}</h2><small>{{ t('settings.coreTypesHint') }}</small></div></div><div class="mapping-list"><div v-for="mapping in state.settings.coreTypes || []" :key="mapping.configType" class="mapping-row"><span>{{ mapping.configType }}</span><select v-model="mapping.coreType"><option v-for="core in state.coreTypes" :key="core" :value="core">{{ core === 'sing_box' ? 'sing-box' : core }}</option></select></div></div></div></section>
 
-    <SaveBar sticky :label="t('settings.saveAll')" :busy="state.saving || Boolean(status.writes)" :dirty="dirty" @save="actions.saveAllSettings" />
+    <AppearanceSettingsCard
+      v-else-if="state.appearance"
+      :value="state.appearance"
+      @change="actions.updateAppearance"
+      @reset="actions.resetAppearance"
+    />
+
+    <SaveBar sticky v-if="activeTab !== 'appearance'" :label="t('settings.saveAll')" :busy="state.saving || Boolean(status.writes)" :dirty="dirty" @save="actions.saveAllSettings" />
   </section>
 </template>

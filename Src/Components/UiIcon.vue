@@ -41,6 +41,12 @@ const paths: Record<string, string[]> = {
   stop: ['M3.5 3.5h9v9h-9z'],
   share: ['M5.5 8h5', 'm8.5 5 3 3-3 3', 'M3 3.5h2 M3 12.5h2'],
   copy: ['M5 5h7v8H5z', 'M3 10V3h7'],
+  palette: [
+    'M8 2a6 6 0 1 0 0 12h.8a1.5 1.5 0 0 0 1.2-2.4 1.4 1.4 0 0 1 1.1-2.2H12a2 2 0 0 0 2-2A5.5 5.5 0 0 0 8 2z',
+    'M5.4 6.6h.01 M8.2 5.2h.01 M10.9 6.6h.01 M5.2 9.4h.01',
+  ],
+  reset: ['M3.2 7.5A4.8 4.8 0 1 1 4.6 11', 'M3 3.8v3.7h3.7'],
+  'panel-left': ['M2.5 3h11v10h-11z', 'M6.2 3v10'],
 }
 
 const iconPaths = paths[props.name] || paths.list

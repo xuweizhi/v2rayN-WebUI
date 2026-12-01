@@ -53,7 +53,11 @@
     "proxy": "代理正在运行",
     "off": "已关闭"
   },
-  "header": { "language": "语言", "more": "更多", "coreStatus": "Core 与状态" },
+  "header": {
+    "language": "语言",
+    "more": "更多",
+    "coreStatus": "Core 与状态"
+  },
   "theme": {
     "label": "主题",
     "system": "跟随系统",
@@ -658,7 +662,8 @@
     "savedRestartRequired": "设置已保存，重启 Core 后生效",
     "invalidRegionalPreset": "区域预设无效",
     "regionalPresetFailed": "区域预置应用失败。",
-    "loaded": "已加载"
+    "loaded": "已加载",
+    "appearanceTab": "外观与个性化"
   },
   "templates": {
     "title": "完整配置模板设置",
@@ -674,7 +679,13 @@
   },
   "maintenance": {
     "title": "更新与备份",
-    "coreNames": { "xray": "Xray", "mihomo": "Mihomo", "singBox": "sing-box", "v2rayN": "v2rayN", "other": "Core" },
+    "coreNames": {
+      "xray": "Xray",
+      "mihomo": "Mihomo",
+      "singBox": "sing-box",
+      "v2rayN": "v2rayN",
+      "other": "Core"
+    },
     "updateSettings": "更新选项",
     "saveUpdateSettings": "保存更新选项",
     "includeCoreUpdate": "包含此 Core 更新",
@@ -798,7 +809,7 @@
     "loaded": "已加载",
     "cleared": "日志已清空"
   },
-    "status": {
+  "status": {
     "online": "Backend 在线",
     "offline": "Backend 离线",
     "coreRunning": "Core 运行中",
@@ -913,5 +924,92 @@
   },
   "operations": {
     "loaded": "已加载"
+  },
+  "appearance": {
+    "workshop": "外观工坊",
+    "cardTitle": "外观与个性化",
+    "cardDesc": "切换界面风格、导航布局、主题、强调色、界面密度、字体与字号；立即生效并保存在当前浏览器，不影响后端代理配置。",
+    "resetDefault": "恢复默认外观",
+    "uiStyle": "界面风格",
+    "accentColor": "强调色",
+    "primaryColor": "主色",
+    "secondaryColor": "辅助色",
+    "navLayout": "导航布局",
+    "fontFamily": "字体",
+    "fontSize": "字体大小",
+    "themeMode": "主题模式",
+    "uiDensity": "界面密度",
+    "decreaseFontSize": "减小字号",
+    "increaseFontSize": "增大字号",
+    "collapseSidebar": "收起侧边栏",
+    "expandSidebar": "展开侧边栏",
+    "webFontBadge": "Web 字体",
+    "removeFontPreset": "删除预设字体 {name}",
+    "addFontPreset": "＋ 新增预设",
+    "addFontPresetTitle": "添加可复用的预设字体",
+    "customFontInputLabel": "自定义字体族",
+    "customFontPlaceholder": "输入 CSS font-family，如 \"PingFang SC\", sans-serif",
+    "saveAsPreset": "存为预设",
+    "resetFont": "重置字体",
+    "creatorTitle": "新增预设字体",
+    "creatorHint": "支持本机已安装字体，也可选填 Web 字体 CSS 链接。",
+    "creatorName": "预设名称",
+    "creatorNamePlaceholder": "例如：霞鹜文楷",
+    "creatorFamily": "CSS font-family",
+    "creatorFamilyPlaceholder": "例如：\"LXGW WenKai\", \"PingFang SC\", sans-serif",
+    "creatorUrl": "Web 字体 CSS 链接（可选）",
+    "creatorUrlPlaceholder": "https://fonts.googleapis.com/css2?family=... 或 /fonts.css",
+    "livePreview": "实时预览",
+    "previewSample": "Aa 你好世界 · v2rayN Web 0123456789",
+    "saveAndApply": "保存并应用",
+    "styles": {
+      "modern": "精致现代",
+      "modernDesc": "柔和光晕、细腻阴影与通透层次",
+      "glass": "琉璃玻璃",
+      "glassDesc": "极光背景、半透明毛玻璃与高光边框",
+      "minimal": "极简瑞士",
+      "minimalDesc": "纯净扁平、利落细线与零干扰聚焦",
+      "cyber": "霓虹极客",
+      "cyberDesc": "点阵网格、锐利折角与霓虹状态光效"
+    },
+    "layouts": {
+      "topnav": "顶部导航",
+      "sidebar": "侧边导航"
+    },
+    "densities": {
+      "comfortable": "舒适",
+      "compact": "紧凑"
+    },
+    "colors": {
+      "blue": "星海蓝",
+      "emerald": "翡翠绿",
+      "indigo": "靛青",
+      "cyan": "碧青",
+      "purple": "暮光紫",
+      "rose": "绯红",
+      "amber": "琥珀金",
+      "custom": "自定义"
+    },
+    "fonts": {
+      "system": "系统默认",
+      "modern": "现代无衬线",
+      "rounded": "圆润柔和",
+      "serif": "书卷衬线",
+      "mono": "极客等宽",
+      "custom": "自定义"
+    },
+    "fontSizes": {
+      "small": "小",
+      "standard": "标准",
+      "large": "偏大",
+      "xlarge": "特大"
+    },
+    "fontErrors": {
+      "nameRequired": "请输入预设名称",
+      "familyRequired": "请输入 CSS font-family",
+      "limitReached": "最多可添加 {max} 个自定义预设字体",
+      "duplicate": "该字体配置已存在于预设中",
+      "invalidUrl": "样式表链接需以 https://、http:// 或 / 开头"
+    }
   }
 }

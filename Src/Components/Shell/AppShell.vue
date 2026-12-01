@@ -13,8 +13,13 @@ const emit = defineEmits<{ dismissContext: [] }>()
       <slot name="header" />
       <slot v-if="!authenticated" name="login" />
       <template v-else>
-        <slot name="status" />
-        <main id="workspace" class="workspace" tabindex="-1"><slot /></main>
+        <div class="shell-body">
+          <slot name="sidebar" />
+          <div class="shell-main">
+            <slot name="status" />
+            <main id="workspace" class="workspace" tabindex="-1"><slot /></main>
+          </div>
+        </div>
       </template>
       <slot name="overlays" />
     </template>
