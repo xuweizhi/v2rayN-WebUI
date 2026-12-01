@@ -38,7 +38,19 @@ The default remains same-origin; only Vite's development server proxies `/api` i
 An explicitly configured Backend is contacted directly by the browser, including in development,
 and must allow the WebUI's exact origin through CORS.
 
-Linux hosts running v2rayA can install the optional [server bypass switch](deploy/linux-egress/README.md).
+Linux hosts running v2rayA can install the optional [server bypass switch](deploy/linux-egress/README.md) (supports both `nftables` and legacy `iptables`/`ip6tables` backends, as well as system Nginx and standalone `v2rayn-webui.service` deployments).
+
+## Appearance & Personalization
+
+The WebUI includes a built-in Appearance Workshop (accessible from the top bar palette button and **Settings → Appearance**):
+
+- **Theme mode**: Light, Dark, and Follow System (with View Transitions reveal animation and an anti-flash bootstrap script).
+- **UI styles**: Modern, Glass, Minimal, and Cyber.
+- **Accent colors**: 7 curated presets plus custom primary/secondary color pickers.
+- **Navigation & density**: Top navigation or collapsible desktop sidebar, and Comfortable or Compact density.
+- **Typography**: 5 built-in font presets, custom CSS `font-family`, up to 20 reusable custom font presets (with optional Web font CSS stylesheet URL injection), and proportional font size scaling (`A-` / `A+` and presets).
+
+All appearance preferences are stored locally in browser `localStorage` (`v2rayn-web-appearance`, migrating from `v2rayn-web-theme`) and never alter Backend proxy settings.
 
 ## Standalone hosting and Backend selection
 
@@ -157,6 +169,12 @@ Copy the *contents* of `dist/` into your static web server's document directory:
 ```sh
 mkdir -p /opt/v2rayn-webui
 cp -a dist/. /opt/v2rayn-webui/
+```
+
+When upgrading an existing deployment, use `rsync` to remove stale hashed files in `assets/` while preserving any host-specific `webui-config.js`:
+
+```sh
+rsync -a --delete --exclude='webui-config.js' dist/ /opt/v2rayn-webui/
 ```
 
 The API does not serve or configure these files. Relative static-asset paths support both a
