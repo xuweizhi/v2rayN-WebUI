@@ -38,6 +38,8 @@ The default remains same-origin; only Vite's development server proxies `/api` i
 An explicitly configured Backend is contacted directly by the browser, including in development,
 and must allow the WebUI's exact origin through CORS.
 
+Linux hosts running v2rayA can install the optional [server bypass switch](deploy/linux-egress/README.md).
+
 ## Standalone hosting and Backend selection
 
 The same static artifact supports reverse-proxied same-origin access and standalone hosting.

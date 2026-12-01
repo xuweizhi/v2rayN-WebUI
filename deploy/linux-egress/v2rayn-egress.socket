@@ -1,0 +1,11 @@
+[Unit]
+Description=v2rayN local egress control socket
+
+[Socket]
+ListenStream=/run/v2rayn-egress.sock
+SocketUser=www-data
+SocketMode=0600
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

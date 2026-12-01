@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import type { UiProps } from '../types'
 import UiCheckbox from '../UiCheckbox.vue'
 import SaveBar from '../SaveBar.vue'
+import V2rayaBypass from '../V2rayaBypass.vue'
 import PageFeedback from '../UI/PageFeedback.vue'
 import { useDraftState } from '../../UI/useDraftState'
 
@@ -28,6 +29,7 @@ const tabs = [
     <nav class="section-tabs" :aria-label="t('settings.title')"><button v-for="tab in tabs" :key="tab.id" :aria-pressed="activeTab === tab.id" :class="{ selected: activeTab === tab.id }" @click="activeTab = tab.id">{{ t(tab.key) }}</button></nav>
 
     <section v-if="activeTab === 'core'" class="settings-section">
+      <V2rayaBypass :request-state="actions.hostBypass" />
       <div class="form-section settings-subsection"><h2>{{ t('settings.inbound') }}</h2><div class="form-grid three-col">
         <label>{{ t('settings.localPort') }}<input v-model.number="state.inboundForm.localPort" type="number" min="1" max="65535" /></label>
         <label class="check-inline"><UiCheckbox v-model="state.inboundForm.secondLocalPortEnabled" />{{ t('settings.secondPort') }}</label>

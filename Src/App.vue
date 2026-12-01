@@ -267,7 +267,14 @@ const routingPageActions = routing.routingPageActions
 const dnsPageState = dns.dnsPageState
 const dnsPageActions = dns.dnsPageActions
 const settingsPageState = settings.settingsPageState
-const settingsPageActions = settings.settingsPageActions
+const settingsPageActions = {
+  ...settings.settingsPageActions,
+  async hostBypass(enabled?: boolean) {
+    if (!backend.isSameOrigin()) return null
+    const init = enabled === undefined ? {} : { method: 'PUT', body: { enabled } }
+    return api.data('/api/host/v2raya-bypass', { ...init, signal: AbortSignal.timeout(15000) })
+  },
+}
 const profileCoreTypeMappings = computed(() => settings.settings.value.coreTypes || [])
 const templatesPageState = templates.templatesPageState
 const templatesPageActions = templates.templatesPageActions
