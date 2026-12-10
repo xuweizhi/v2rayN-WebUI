@@ -17,7 +17,7 @@ const editorOptions = {
     'PolicyGroup', 'ProxyChain',
   ],
   coreTypes: ['Xray', 'sing_box', 'hysteria2', 'tuic', 'naiveproxy', 'v2fly'],
-  networks: ['raw', 'ws', 'grpc', 'httpupgrade', 'xhttp', 'kcp', 'quic', 'h2'],
+  networks: ['raw', 'ws', 'grpc', 'httpupgrade', 'xhttp', 'kcp', 'quic', 'h2', 'xdrive'],
   defaultNetwork: 'raw',
   defaultSecurity: 'auto',
   defaultVlessEncryption: 'none',
@@ -573,6 +573,37 @@ test('legacy case-variant twins are repaired to the backend-native values on sav
     }
   } finally {
     await harness.dispose()
+  }
+})
+
+test('XDRIVE form loads backend fields and saves only the requested edits', async t => {
+  const harness = createSourceHarness()
+  t.after(() => harness.dispose())
+  const { default: section } = harness.loadSource('Src/Features/Profiles/ProfileTransportSection.vue')
+  const fields = {
+    xdriveService: 's3', xdriveRemoteFolder: '/example', xdriveSecrets: 'fixture-key',
+    xdriveS3Endpoint: 'https://example.invalid', xdriveS3Region: 'auto',
+    xdriveS3Bucket: 'original', xdriveS3PathStyle: false, xdriveExtra: '{"custom":1}',
+  }
+  for (const { stored, edits } of [
+    { stored: fields, edits: {} },
+    { stored: fields, edits: { xdriveS3Bucket: 'renamed', xdriveS3PathStyle: true } },
+    { stored: { xdriveExtra: fields.xdriveExtra }, edits: {} },
+  ]) {
+    const transport = Object.fromEntries(Object.entries(stored).map(([key, value]) => [pascalName(key), value]))
+    const fixture = makeFixture('VLESS', {
+      network: 'xdrive', transport,
+      transportStale: stored.xdriveS3Bucket ? { xdriveS3Bucket: 'stale' } : {},
+    })
+    const api = createApi(fixture)
+    const profiles = createProfiles(harness, api)
+    await profiles.openEditProfile({ indexId: fixture.indexId })
+    const state = profiles.profileModalState
+    harness.setup(() => section.setup({ state }, { expose() {} }))
+    assert.deepEqual(state.profileForm.transportExtra, stored)
+    Object.assign(state.profileForm.transportExtra, edits)
+    await profiles.profileModalActions.saveProfile()
+    assert.deepEqual(JSON.parse(api.savedBodies[0].transportExtra), { ...stored, ...edits })
   }
 })
 

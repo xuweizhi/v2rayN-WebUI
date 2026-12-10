@@ -26,7 +26,7 @@ function deriveXdriveProvider(): string {
   if (String(state.profileForm.remarks || '').toLowerCase().includes('cloudflare')
     || (extra.xdriveS3PathStyle === true && extra.xdriveS3Region === 'auto')) return 'Cloudflare R2'
   if (service === 's3' || endpoint) return 'Custom S3'
-  return 'Cloudflare R2'
+  return ''
 }
 
 function applyXdriveProviderPreset(provider: string) {
@@ -77,19 +77,18 @@ function selectXdriveService(value: string) {
   xdriveProvider.value = deriveXdriveProvider()
 }
 
-watch(() => [state.showProfileForm, state.profileForm.network] as const, ([isOpen, network]) => {
+watch(() => [state.showProfileForm, state.profileForm.network] as const, ([isOpen, network], previous) => {
   if (!isOpen || network !== 'xdrive') {
     xdriveProvider.value = ''
     return
   }
-  const extra = state.profileForm.transportExtra || (state.profileForm.transportExtra = {})
-  if (!extra.xdriveService && !extra.xdriveS3Endpoint) {
-    xdriveProvider.value = 'Cloudflare R2'
-    applyXdriveProviderPreset(xdriveProvider.value)
-  } else {
-    if (!extra.xdriveService) extra.xdriveService = 's3'
-    xdriveProvider.value = deriveXdriveProvider()
+  const extra = state.profileForm.transportExtra
+  // Opening an existing node must preserve omitted fields, including raw-JSON-only configurations.
+  if (!extra.xdriveService && (!state.editingProfileId || previous?.[0])) {
+    if (extra.xdriveS3Endpoint) extra.xdriveService = 's3'
+    else applyXdriveProviderPreset('Cloudflare R2')
   }
+  xdriveProvider.value = deriveXdriveProvider()
 }, { immediate: true })
 </script>
 
@@ -125,8 +124,8 @@ watch(() => [state.showProfileForm, state.profileForm.network] as const, ([isOpe
         <label>{{ t('nodes.kcpMtu') }}<input v-model.number="state.profileForm.transportExtra.kcpMtu" type="number" min="0" /></label>
       </template>
       <template v-if="state.profileForm.network === 'xdrive'">
-        <label>{{ t('nodes.xdriveProvider') }}<select v-model="xdriveProvider" @change="selectXdriveProvider(($event.target as HTMLSelectElement).value)"><option v-for="provider in optionValues(transportOptions.xdriveProviders, xdriveProvider)" :key="provider" :value="provider">{{ provider }}</option></select></label>
-        <label>{{ t('nodes.xdriveService') }}<select :value="state.profileForm.transportExtra.xdriveService || transportOptions.xdriveServices?.[0] || ''" @change="selectXdriveService(($event.target as HTMLSelectElement).value)"><option v-for="service in optionValues(transportOptions.xdriveServices, state.profileForm.transportExtra.xdriveService)" :key="service" :value="service">{{ service }}</option></select></label>
+        <label>{{ t('nodes.xdriveProvider') }}<select v-model="xdriveProvider" @change="selectXdriveProvider(($event.target as HTMLSelectElement).value)"><option v-if="!xdriveProvider" value="">{{ t('common.none') }}</option><option v-for="provider in optionValues(transportOptions.xdriveProviders, xdriveProvider)" :key="provider" :value="provider">{{ provider }}</option></select></label>
+        <label>{{ t('nodes.xdriveService') }}<select :value="state.profileForm.transportExtra.xdriveService || ''" @change="selectXdriveService(($event.target as HTMLSelectElement).value)"><option v-if="!state.profileForm.transportExtra.xdriveService" value="">{{ t('common.none') }}</option><option v-for="service in optionValues(transportOptions.xdriveServices, state.profileForm.transportExtra.xdriveService)" :key="service" :value="service">{{ service }}</option></select></label>
         <label>{{ t('nodes.xdriveRemoteFolder') }}<input v-model="state.profileForm.transportExtra.xdriveRemoteFolder" /></label>
         <label>{{ t('nodes.xdriveSecrets') }}<input v-model="state.profileForm.transportExtra.xdriveSecrets" placeholder="AK,SK / OAuth" /></label>
         <label>{{ t('nodes.xdriveS3Endpoint') }}<input v-model="state.profileForm.transportExtra.xdriveS3Endpoint" /></label>

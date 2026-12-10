@@ -22,15 +22,16 @@ try {
     page.on('pageerror', error => errors.push(error.message))
     const fixture = applicationFixtures()
     Object.assign(fixture['/api/editor-options'].profiles, {
-      configTypes: ['VMess', 'VLESS', 'PolicyGroup'], networks: ['raw', 'ws'],
+      configTypes: ['VMess', 'VLESS', 'Trojan', 'PolicyGroup'], networks: ['raw', 'ws'],
       streamSecurityTypes: ['', 'tls', 'reality'], defaultStreamSecurity: '', defaultSecurity: 'auto',
       rawHeaderTypes: ['none', 'http'], flows: ['', 'xtls-rprx-vision'], alpns: ['', 'h2'], fingerprints: ['', 'chrome'],
       multipleLoadStrategies: ['LeastPing'],
     })
+    Object.assign(fixture['/api/profiles'][1], { configType: 'Trojan', protocol: 'trojan' })
     fixture['/api/profiles/B'] = {
       ...fixture['/api/profiles'][1], coreType: 'Xray', password: 'fixture-uuid', allowInsecure: 'false',
       sni: '', alpn: '', fingerprint: '', publicKey: '', shortId: '',
-      protoExtra: '{}', transportExtra: '{"rawHeaderType":"none"}',
+      protoExtra: '{"Flow":"xtls-rprx-vision"}', transportExtra: '{"rawHeaderType":"none"}',
     }
     await page.route('**/api/**', route => {
       const request = route.request()
@@ -60,6 +61,7 @@ try {
 
     // Native labels enclosing selects include their option text in Playwright's label text.
     const field = key => dialog.getByLabel(labels.nodes[key]).first()
+    assert.equal(await field('flow').count(), 0)
     await field('remarks').fill('')
     const beforeInvalid = mutations.filter(item => item.path === '/api/profiles/B').length
     await save.click()
@@ -82,6 +84,7 @@ try {
     assert.equal(edited.shortId, 'abcd')
     assert.equal(edited.sni, 'tls.example.invalid')
     assert.equal(edited.allowInsecure, 'true')
+    assert.equal(JSON.parse(edited.protoExtra).flow, 'xtls-rprx-vision')
     assert.equal(JSON.parse(edited.transportExtra).host, 'transport.example.invalid')
     assert.equal(JSON.parse(edited.transportExtra).path, '/shared-state')
     await dialog.waitFor({ state: 'detached' })
@@ -91,6 +94,12 @@ try {
     await page.locator('.nodes-page-toolbar .action-menu-trigger').filter({ hasText: labels.nodes.addMenu }).click()
     await page.getByRole('menuitem', { name: labels.nodes.addNode, exact: true }).click()
     await dialog.waitFor()
+    await field('type').selectOption('VLESS')
+    await field('flow').selectOption('xtls-rprx-vision')
+    await field('type').selectOption('Trojan')
+    assert.equal(await field('flow').count(), 0)
+    await field('type').selectOption('VLESS')
+    assert.equal(await field('flow').inputValue(), '')
     await field('type').selectOption('PolicyGroup')
     await field('remarks').fill('Group fixture')
     await dialog.locator('.group-profile-choice').filter({ hasText: ' B' }).locator('input').check()

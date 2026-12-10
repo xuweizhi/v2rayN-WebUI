@@ -28,9 +28,11 @@ const protocolExtraKeys = [
   'childItems', 'subChildItems', 'filter', 'multipleLoad', 'isSingboxEndpoint',
 ] as const
 
-const transportExtraKeys = [
+export const transportExtraKeys = [
   'rawHeaderType', 'host', 'path', 'xhttpMode', 'xhttpExtra', 'grpcAuthority',
   'grpcServiceName', 'grpcMode', 'kcpHeaderType', 'kcpSeed', 'kcpMtu',
+  'xdriveService', 'xdriveRemoteFolder', 'xdriveSecrets', 'xdriveS3Endpoint',
+  'xdriveS3Region', 'xdriveS3Bucket', 'xdriveS3PathStyle', 'xdriveExtra',
 ] as const
 
 function findCaseInsensitiveKey(record: Dict, canonical: string): string | undefined {

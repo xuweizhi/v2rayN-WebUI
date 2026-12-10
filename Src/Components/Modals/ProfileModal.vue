@@ -9,7 +9,7 @@ import ProfileTransportSection from '../../Features/Profiles/ProfileTransportSec
 import ProfileSecuritySection from '../../Features/Profiles/ProfileSecuritySection.vue'
 import { optionValues } from '../../Features/Profiles/editorOptionValues'
 import { shadowsocksSecurityOptions } from '../../profileEditorOptions'
-import { reconcileProfileExtraKeys } from '../../Composables/profilePayloads.ts'
+import { reconcileProfileExtraKeys, transportExtraKeys } from '../../Composables/profilePayloads.ts'
 import UiIcon from '../UiIcon.vue'
 import UiCheckbox from '../UiCheckbox.vue'
 import type { UiProps } from '../types'
@@ -27,7 +27,7 @@ const realityConfigTypes = ['VLESS', 'Trojan', 'Anytls']
 const transportlessConfigTypes = ['Custom', 'Outbound', 'Hysteria2', 'TUIC', 'WireGuard', 'Anytls', 'Naive', 'MASQUE', ...groupConfigTypes]
 const groupProtocolExtraFields = ['groupType', 'childItems', 'subChildItems', 'filter', 'multipleLoad']
 const protocolExtraOwners: Record<string, string[]> = {
-  alterId: ['VMess'], vmessSecurity: ['VMess'], flow: ['VLESS', 'Trojan'], vlessEncryption: ['VLESS'],
+  alterId: ['VMess'], vmessSecurity: ['VMess'], flow: ['VLESS'], vlessEncryption: ['VLESS'],
   ssMethod: ['Shadowsocks'], uot: ['Shadowsocks', 'Naive'], httpHeaders: ['HTTP'],
   wgPublicKey: ['WireGuard'], wgPresharedKey: ['WireGuard'], wgInterfaceAddress: ['WireGuard'],
   wgReserved: ['WireGuard'], wgMtu: ['WireGuard'], wgDns: ['WireGuard'],
@@ -38,7 +38,6 @@ const protocolExtraOwners: Record<string, string[]> = {
   hopInterval: ['Hysteria2'], hy2RealmUrl: ['Hysteria2'], geckoMinPacketSize: ['Hysteria2'], geckoMaxPacketSize: ['Hysteria2'],
   congestionControl: ['TUIC', 'Naive'], insecureConcurrency: ['Anytls', 'Naive'], naiveQuic: ['Naive'],
 }
-const transportExtraFields = ['rawHeaderType', 'host', 'path', 'xhttpMode', 'xhttpExtra', 'grpcAuthority', 'grpcServiceName', 'grpcMode', 'kcpHeaderType', 'kcpSeed', 'kcpMtu']
 const realityFields = ['publicKey', 'shortId', 'spiderX', 'mldsa65Verify']
 const wireGuardIncompatibleFields = ['streamSecurity', 'sni', 'alpn', 'fingerprint', ...realityFields, 'allowInsecure', 'cert', 'certSha', 'echConfigList', 'verifyPeerCertByName', 'finalmask']
 
@@ -107,7 +106,7 @@ function canonicalizeProtocolChange(configType: string) {
 
   if (transportlessConfigTypes.includes(configType)) {
     form.network = state.editorOptions.defaultNetwork
-    removeKeys(form.transportExtra || {}, transportExtraFields)
+    removeKeys(form.transportExtra || {}, transportExtraKeys)
     advanced.network = state.editorOptions.defaultNetwork
     const rawAdvancedTransportExtra = parseObject(advanced.transportExtra)
     const advancedTransportExtra = reconcileProfileExtraKeys(rawAdvancedTransportExtra, 'transport', {
@@ -115,7 +114,7 @@ function canonicalizeProtocolChange(configType: string) {
       current: rawAdvancedTransportExtra,
       initial: rawAdvancedTransportExtra,
     })
-    removeKeys(advancedTransportExtra, transportExtraFields)
+    removeKeys(advancedTransportExtra, transportExtraKeys)
     advanced.transportExtra = typeof advanced.transportExtra === 'string' ? JSON.stringify(advancedTransportExtra) : advancedTransportExtra
     removeKeys(advanced, ['headerType', 'requestHost', 'path', 'extra'])
   }
@@ -207,7 +206,7 @@ const transportOptions = computed(() => state.editorOptions || {})
               </details>
               <label v-if="protocol === 'VMess'">{{ t('nodes.alterId') }}<input v-model="state.profileForm.protoExtra.alterId" /></label>
               <label v-if="protocol === 'VMess'">{{ t('nodes.security') }}<select v-model="state.profileForm.protoExtra.vmessSecurity"><option v-for="security in optionValues(transportOptions.vmessSecurities, state.profileForm.protoExtra.vmessSecurity)" :key="security" :value="security">{{ security }}</option></select></label>
-              <label v-if="['VLESS', 'Trojan'].includes(protocol)">{{ t('nodes.flow') }}<select v-model="state.profileForm.protoExtra.flow"><option v-for="flow in optionValues(transportOptions.flows, state.profileForm.protoExtra.flow)" :key="flow || 'none'" :value="flow">{{ flow || t('common.none') }}</option></select></label>
+              <label v-if="protocol === 'VLESS'">{{ t('nodes.flow') }}<select v-model="state.profileForm.protoExtra.flow"><option v-for="flow in optionValues(transportOptions.flows, state.profileForm.protoExtra.flow)" :key="flow || 'none'" :value="flow">{{ flow || t('common.none') }}</option></select></label>
               <label v-if="protocol === 'VLESS'">{{ t('nodes.encryption') }}<input v-model="state.profileForm.protoExtra.vlessEncryption" /></label>
               <label v-if="protocol === 'Shadowsocks'">{{ t('nodes.method') }}<select v-model="state.profileForm.protoExtra.ssMethod" required><option v-for="method in optionValues(shadowsocksMethods, state.profileForm.protoExtra.ssMethod)" :key="method" :value="method">{{ method }}</option></select></label>
               <label v-if="['Shadowsocks', 'Naive'].includes(protocol)" class="check-inline"><UiCheckbox v-model="state.profileForm.protoExtra.uot" />{{ t('nodes.udpOverTcp') }}</label>
