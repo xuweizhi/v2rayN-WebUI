@@ -1,4 +1,12 @@
 {
+  "refresh": {
+    "groups": "訂閱群組",
+    "nodes": "節點清單",
+    "status": "執行狀態",
+    "operations": "背景工作",
+    "afterSave": "節點已儲存，但{target}更新失敗。請重新整理頁面，無需重複儲存。",
+    "poll": "節點清單自動更新失敗，稍後將自動重試。"
+  },
   "polish": {
     "skipContent": "跳至主要內容",
     "discardChanges": "捨棄未儲存的修改並繼續？",

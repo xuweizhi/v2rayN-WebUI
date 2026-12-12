@@ -1,4 +1,12 @@
 {
+  "refresh": {
+    "groups": "订阅分组",
+    "nodes": "节点列表",
+    "status": "运行状态",
+    "operations": "后台任务",
+    "afterSave": "节点已保存，但{target}刷新失败。请刷新页面，无需重复保存。",
+    "poll": "节点列表自动刷新失败，稍后将自动重试。"
+  },
   "polish": {
     "skipContent": "跳转到主要内容",
     "discardChanges": "放弃未保存的修改并继续？",

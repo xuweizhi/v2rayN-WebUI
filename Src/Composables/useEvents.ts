@@ -20,9 +20,9 @@ export function useEvents(options: {
   t: Translate
   showNotice: Notice
   matchesLogFilter: (entry: Dict) => boolean
-  loadGroups: () => Promise<void>
-  loadProfiles: () => Promise<void>
-  loadSubscriptions: () => Promise<void>
+  loadGroups: (managedRefresh?: boolean) => Promise<void>
+  loadProfiles: (managedRefresh?: boolean) => Promise<void>
+  loadSubscriptions: (managedRefresh?: boolean) => Promise<void>
   loadStatus: () => Promise<void>
   loadRouting: () => Promise<void>
   loadOperations: () => Promise<void>
@@ -46,9 +46,9 @@ export function useEvents(options: {
   let geoUpdateActive = false
   const operationsRefresh = createEventRefresh(options.loadOperations)
   const profileDataRefresh = createEventRefresh(async () => {
-    await options.loadGroups()
-    await options.loadProfiles()
-    await options.loadSubscriptions()
+    await options.loadGroups(true)
+    await options.loadProfiles(true)
+    await options.loadSubscriptions(true)
   })
   const updatePhases = new Map<string, string>()
   const pendingUpdateProgress = new Map<string, Dict>()

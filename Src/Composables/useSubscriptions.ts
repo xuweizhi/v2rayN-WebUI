@@ -26,9 +26,9 @@ export function useSubscriptions(options: ApiServices & {
   const editingSubscriptionId = ref('')
   let subscriptionsLoadSequence = 0
 
-  async function loadSubscriptions() {
+  async function loadSubscriptions(managedRefresh = false) {
     const sequence = ++subscriptionsLoadSequence
-    const loaded = await options.data('/api/subscriptions') || []
+    const loaded = await options.data('/api/subscriptions', { managedRefresh }) || []
     if (sequence === subscriptionsLoadSequence) subscriptions.value = loaded
   }
 

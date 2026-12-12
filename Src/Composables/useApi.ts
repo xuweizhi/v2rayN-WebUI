@@ -1,6 +1,14 @@
 import type { ApiError, ApiInit, Dict } from './types'
 import { resolveApiUrl, localNetworkFetchOptions, networkFailureKey } from './apiEndpoint'
 
+// Only fixed labels may reach diagnostics. Never include a query, ID, URL or token.
+const refreshTargets = new Map([
+  ['/api/profile-groups', 'refresh.groups'],
+  ['/api/profiles', 'refresh.nodes'],
+  ['/api/status', 'refresh.status'],
+  ['/api/operations', 'refresh.operations'],
+])
+
 export function useApi(options: {
   getToken: () => string
   onUnauthorized: () => void
@@ -20,6 +28,7 @@ export function useApi(options: {
     const generation = requestGeneration
     const base = options.getBase?.() || ''
     const url = resolveApiUrl(path, base)
+    const { managedRefresh, ...requestInit } = init
     const controller = new AbortController()
     const headers = new Headers(init.headers)
     const token = options.getToken()
@@ -35,7 +44,15 @@ export function useApi(options: {
     const signal = init.signal ? AbortSignal.any([controller.signal, init.signal]) : controller.signal
     pendingRequests.add(controller)
     try {
-      const response = await fetch(url, { ...localNetworkFetchOptions(url), ...init, headers, body, signal, credentials: 'omit', redirect: 'error' })
+      const send = () => fetch(url, { ...localNetworkFetchOptions(url), ...requestInit, headers, body, signal, credentials: 'omit', redirect: 'error' })
+      const response = await send().catch(async error => {
+        // Retry only implicit GET refreshes, never a write, HTTP rejection or canceled session.
+        const refresh = managedRefresh || path === '/api/status' || path === '/api/operations'
+        if (!refresh || init.method || body != null || !(error instanceof TypeError) || signal.aborted) throw error
+        await new Promise(resolve => setTimeout(resolve, 500))
+        if (signal.aborted || generation !== requestGeneration || base !== (options.getBase?.() || '') || token !== options.getToken()) throw error
+        return send()
+      })
       const payload = response.status === 204 || (binary && response.ok) ? null : await response.json().catch(() => null)
       if (signal.aborted || generation !== requestGeneration || base !== (options.getBase?.() || '') || token !== options.getToken()) {
         throw new DOMException('The API session changed.', 'AbortError')
@@ -65,13 +82,19 @@ export function useApi(options: {
       // A valid 401 clears the session synchronously, which also cancels requests.
       // Keep that HTTP failure rather than misclassifying our own cleanup as a switch.
       if ((error as ApiError)?.status) throw error
-      if (signal.aborted || generation !== requestGeneration || base !== (options.getBase?.() || '')) {
-        if (generation === requestGeneration && (signal.reason as Error)?.name === 'TimeoutError') {
+      if (signal.aborted || generation !== requestGeneration || base !== (options.getBase?.() || '') || token !== options.getToken()) {
+        if (generation === requestGeneration && token === options.getToken() && (signal.reason as Error)?.name === 'TimeoutError') {
           throw new Error(options.translateKey('backend.timeout'))
         }
         throw new DOMException('The Backend changed.', 'AbortError')
       }
-      if (error instanceof TypeError) throw new Error(options.translateKey(networkFailureKey(base)))
+      if (error instanceof TypeError) {
+        const failure = new Error(options.translateKey(networkFailureKey(base))) as ApiError
+        if ((init.method || 'GET').toUpperCase() === 'GET') {
+          failure.refreshTarget = refreshTargets.get(path.split('?')[0])
+        }
+        throw failure
+      }
       throw error
     } finally {
       pendingRequests.delete(controller)
