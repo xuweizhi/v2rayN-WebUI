@@ -17,6 +17,7 @@ const actions = props.actions
 const activeTab = ref('updates')
 const { run } = usePageRequests('maintenance')
 const refreshMaintenance = () => run(() => actions.loadMaintenance())
+const refreshOperations = () => run(() => actions.loadOperations())
 </script>
 
 <template>
@@ -75,7 +76,7 @@ const refreshMaintenance = () => run(() => actions.loadMaintenance())
         <button class="button" :disabled="state.geoUpdateSubmitting || !state.updateSettings.geoFilesSelected || state.operations.includes('core-update-batch') || state.operations.includes('geo-update')" :aria-busy="state.geoUpdateSubmitting || state.operations.includes('geo-update')" @click="actions.updateGeo">{{ t('maintenance.updateGeo') }}</button>
       </div>
       <div class="form-section settings-subsection"><div class="section-heading"><div><h2>{{ t('maintenance.statistics') }}</h2><small>{{ t('maintenance.statistics') }} · {{ state.status?.statisticsEnabled ? t('common.enabled') : t('status.statisticsOff') }}</small></div><ActionDropdown class="mobile-statistics-menu" :label="t('common.more')" icon-only><button class="action-menu-item danger" role="menuitem" @click="actions.clearStatistics">{{ t('maintenance.clearStatistics') }}</button></ActionDropdown></div><button class="button danger desktop-statistics-action" @click="actions.clearStatistics">{{ t('maintenance.clearStatistics') }}</button></div>
-      <div class="form-section settings-subsection"><div class="section-heading"><h2>{{ t('maintenance.operationList') }}</h2><button class="tool-button" :aria-label="t('common.refresh')" :title="t('common.refresh')" @click="actions.loadOperations"><UiIcon name="refresh" /></button></div><div v-if="state.operations.length" class="operation-list"><span v-for="operation in state.operations" :key="operation" class="operation-pill"><i class="status-led on"></i>{{ operation }}</span></div><p v-else class="muted">{{ t('maintenance.noOperations') }}</p></div>
+      <div class="form-section settings-subsection"><div class="section-heading"><h2>{{ t('maintenance.operationList') }}</h2><button class="tool-button" :aria-label="t('common.refresh')" :title="t('common.refresh')" @click="refreshOperations"><UiIcon name="refresh" /></button></div><div v-if="state.operations.length" class="operation-list"><span v-for="operation in state.operations" :key="operation" class="operation-pill"><i class="status-led on"></i>{{ operation }}</span></div><p v-else class="muted">{{ t('maintenance.noOperations') }}</p></div>
     </section>
 
     <section v-else class="settings-section backup-section">

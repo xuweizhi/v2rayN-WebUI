@@ -15,7 +15,7 @@ export function useMaintenance(options: ApiServices & {
   token: Ref<string>
   status: Ref<Dict | null>
   operations: Ref<string[]>
-  loadOperations: () => Promise<void>
+  loadOperations: (managedRefresh?: boolean) => Promise<void>
   loadProfiles: () => Promise<void>
 }) {
   const t = options.t
@@ -153,7 +153,7 @@ export function useMaintenance(options: ApiServices & {
       if (!await persistUpdateSettings(false)) return
       const result = await options.request(`/api/core-updates/${encodeURIComponent(coreType)}/update`, { method: 'POST' })
       options.showNotice(options.operationMessage(result, 'maintenance.updateStarted'))
-      await options.loadOperations()
+      await options.loadOperations(true)
     } catch (error) { options.showError(error) }
   }
 
@@ -175,7 +175,7 @@ export function useMaintenance(options: ApiServices & {
       if (!await persistUpdateSettings(false)) return
       const result = await options.request('/api/web-updates/update', { method: 'POST' })
       options.showNotice(options.operationMessage(result, 'maintenance.updateStarted'))
-      await options.loadOperations()
+      await options.loadOperations(true)
     } catch (error) { options.showError(error) }
   }
 
@@ -187,7 +187,7 @@ export function useMaintenance(options: ApiServices & {
         body: { apply },
       })
       options.showNotice(options.operationMessage(result, apply ? 'maintenance.batchStarted' : 'maintenance.batchCheckStarted'))
-      await options.loadOperations()
+      await options.loadOperations(true)
     } catch (error) { options.showError(error) }
   }
 
@@ -198,7 +198,7 @@ export function useMaintenance(options: ApiServices & {
       if (!await persistUpdateSettings(false)) return
       const result = await options.request('/api/core/geo/update', { method: 'POST' })
       options.showNotice(options.operationMessage(result, 'updates.geoStarted'))
-      await options.loadOperations()
+      await options.loadOperations(true)
     } catch (error) { options.showError(error) }
     finally { geoUpdateSubmitting.value = false }
   }

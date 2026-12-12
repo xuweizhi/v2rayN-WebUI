@@ -32,7 +32,11 @@ export function createSourceHarness() {
     let source = fs.readFileSync(file, 'utf8')
     if (file.endsWith('.vue')) {
       const { descriptor } = parse(source, { filename: file })
-      source = compileScript(descriptor, { id: 'test-app' }).content
+      source = compileScript(descriptor, {
+        id: 'test-app',
+        // The page components import their defineProps types from a shared file.
+        fs: { fileExists: fs.existsSync, readFile: file => fs.readFileSync(file, 'utf8') },
+      }).content
     }
     const code = ts.transpileModule(source, {
       compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },

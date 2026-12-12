@@ -15,7 +15,8 @@ export function useRuntime(options: ApiServices & { showNotice: Notice; showErro
     if (operationsRequest) return operationsRequest
     const generation = operationsGeneration
     const load = (async () => {
-      const result = await options.data('/api/operations')
+      // The shared transport is silent. Maintenance tracks its own foreground callers.
+      const result = await options.data('/api/operations', { managedRefresh: true })
       if (generation !== operationsGeneration) return
       const rows: string[] = Array.isArray(result) ? result : []
       if (rows.length !== operations.value.length || rows.some((row, index) => row !== operations.value[index])) {

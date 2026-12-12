@@ -1,5 +1,6 @@
 import { inject, onMounted, onUnmounted, provide, reactive, type InjectionKey } from 'vue'
 import type { ApiClient } from '../Composables/useApi'
+import type { ApiInit } from '../Composables/types'
 
 export interface UiRequestState {
   reads: number
@@ -34,33 +35,37 @@ export function useUiRequests(confirm: (message: string) => Promise<boolean>) {
     if (!states[scope]) states[scope] = emptyState()
     return states[scope] // Always return the reactive proxy, including the first request.
   }
+  async function observe<T>(path: string, init: ApiInit | undefined, operation: () => Promise<T>): Promise<T> {
+    const scope = requestScope(path)
+    // Background reads must neither clear a foreground error nor publish it again.
+    if (!scope || (init?.managedRefresh && !init.method)) return operation()
+    const revision = generation
+    const status = state(scope)
+    const write = !['GET', 'HEAD'].includes(String(init?.method || 'GET').toUpperCase())
+    const id = ++nextId
+    const counter = write ? 'writes' : 'reads'
+    status[counter]++
+    status.error = ''
+    if (write) status.started = { id, path }
+    try {
+      const result = await operation()
+      if (revision === generation && write) status.committed = { id, path }
+      return result
+    } catch (error) {
+      if (revision === generation && (error as Error)?.name !== 'AbortError') {
+        status.error = (error as Error)?.message || ''
+        if (error && typeof error === 'object') failures.add(error)
+      }
+      throw error
+    } finally { if (revision === generation) status[counter]-- }
+  }
+  // A foreground caller can join an in-flight background read without another fetch.
+  function trackSharedRead(path: string, read: () => Promise<void>) {
+    return (managedRefresh = false) => observe(path, { managedRefresh }, read)
+  }
   function decorate(api: ApiClient): ApiClient {
     function track<T extends (path: string, ...args: any[]) => Promise<any>>(operation: T): T {
-      return (async (path: string, ...args: any[]) => {
-        const scope = requestScope(path)
-        // Background reads have their own feedback policy. They must neither clear
-        // a foreground error nor publish it again through PageFeedback.
-        if (!scope || (args[0]?.managedRefresh && !args[0]?.method)) return operation(path, ...args)
-        const revision = generation
-        const status = state(scope)
-        const write = !['GET', 'HEAD'].includes(String(args[0]?.method || 'GET').toUpperCase())
-        const id = ++nextId
-        const counter = write ? 'writes' : 'reads'
-        status[counter]++
-        status.error = ''
-        if (write) status.started = { id, path }
-        try {
-          const result = await operation(path, ...args)
-          if (revision === generation && write) status.committed = { id, path }
-          return result
-        } catch (error) {
-          if (revision === generation && (error as Error)?.name !== 'AbortError') {
-            status.error = (error as Error)?.message || ''
-            if (error && typeof error === 'object') failures.add(error)
-          }
-          throw error
-        } finally { if (revision === generation) status[counter]-- }
-      }) as T
+      return ((path: string, ...args: any[]) => observe(path, args[0], () => operation(path, ...args))) as T
     }
     return { ...api, request: track(api.request), data: track(api.data), download: track(api.download) }
   }
@@ -74,7 +79,7 @@ export function useUiRequests(confirm: (message: string) => Promise<boolean>) {
   function beforeUnload(event: BeforeUnloadEvent) { if (dirty()) { event.preventDefault(); event.returnValue = '' } }
   onMounted(() => window.addEventListener?.('beforeunload', beforeUnload))
   onUnmounted(() => window.removeEventListener?.('beforeunload', beforeUnload))
-  return { state, decorate, reset, drafts, dirty, confirm, isRequestError: (error: unknown) => Boolean(error && typeof error === 'object' && failures.has(error)) }
+  return { state, decorate, trackSharedRead, reset, drafts, dirty, confirm, isRequestError: (error: unknown) => Boolean(error && typeof error === 'object' && failures.has(error)) }
 }
 export function provideUiRequests(requests: UiRequests) { provide(key, requests) }
 export function usePageRequests(scope: string) {

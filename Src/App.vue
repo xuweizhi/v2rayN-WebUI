@@ -96,7 +96,8 @@ const templates = useTemplates({ ...api, showNotice, showError })
 let clearRealtimeLogQueue = (_generation?: number) => {}
 const maintenance = useMaintenance({
   ...api, t, translateKey, showNotice, showError, confirm: confirmDestructive, token: sessionToken,
-  status: runtime.status, operations: runtime.operations, loadOperations: runtime.loadOperations, loadProfiles: profiles.loadProfiles,
+  status: runtime.status, operations: runtime.operations, loadProfiles: profiles.loadProfiles,
+  loadOperations: uiRequests.trackSharedRead('/api/operations', runtime.loadOperations),
 })
 const logs = useLogs({ ...api, t, showNotice, showError, confirm: confirmDestructive, clearRealtimeQueue: (generation) => clearRealtimeLogQueue(generation) })
 const events = useEvents({

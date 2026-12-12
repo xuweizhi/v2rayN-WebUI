@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSourceHarness } from './helpers/loadSource.mjs'
 
-function fixture(t, onUnauthorized = () => {}) {
+function setupHarness(t) {
   const harness = createSourceHarness()
   const previous = globalThis.fetch
   const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')
@@ -13,6 +13,11 @@ function fixture(t, onUnauthorized = () => {}) {
     if (previousWindow) Object.defineProperty(globalThis, 'window', previousWindow)
     else Reflect.deleteProperty(globalThis, 'window')
   })
+  return harness
+}
+
+function fixture(t, onUnauthorized = () => {}) {
+  const harness = setupHarness(t)
   const { useApi } = harness.loadSource('Src/Composables/useApi.ts')
   const { useUiRequests } = harness.loadSource('Src/UI/useUiRequests.ts')
   const ui = useUiRequests(async () => true)
@@ -58,6 +63,7 @@ test('a saved node gets one specific warning when a follow-up read fails', async
   }
   const profiles = useProfiles({ ...services, ...useRuntime(services), contextMenu: harness.vue.ref(null) })
   profiles.nodesPageState.filter = 'private'
+  ui.state('maintenance').error = 'foreground'
   for (const [failure, status, target] of [
     ['GET /api/profiles?filter=private', 503, 'refresh.nodes'],
     ['GET /api/profile-groups', 502, 'refresh.groups'],
@@ -78,6 +84,7 @@ test('a saved node gets one specific warning when a follow-up read fails', async
     }
     await profiles.nodesPageActions.openAddProfile()
     await profiles.profileModalActions.saveProfile()
+    assert.equal(ui.state('maintenance').error, 'foreground')
     assert.equal(calls.filter(call => call === 'POST /api/profiles').length, 1)
     if (failure) assert.equal(calls.filter(call => call === failure).length, 1)
     assert.equal(profiles.showProfileForm.value, failure === 'POST /api/profiles')
@@ -96,4 +103,53 @@ test('a saved node gets one specific warning when a follow-up read fails', async
     }
   }
   assert.equal(expired, 1)
+})
+
+test('automatic task reads preserve maintenance errors and a manual refresh can join the same request', async t => {
+  const harness = setupHarness(t)
+  const previous = globalThis.document
+  globalThis.document = { documentElement: { dataset: {}, style: {} }, querySelector: () => null, removeEventListener() {} }
+  t.after(() => {
+    if (previous === undefined) delete globalThis.document
+    else globalThis.document = previous
+  })
+  const component = harness.loadSource('Src/App.vue').default
+  const app = harness.setup(() => component.setup({}, { expose() {} }))
+  const page = harness.loadSource('Src/Components/Pages/MaintenancePage.vue').default
+  const { refreshOperations: manual } = harness.setup(() => page.setup({
+    state: app.maintenancePageState, actions: app.maintenancePageActions,
+  }, { expose() {} }))
+  const status = app.uiRequests.state('maintenance')
+  status.error = 'foreground'
+  globalThis.fetch = async () => Response.json({ success: true, data: [] })
+  await app.runtime.loadStatus()
+  assert.equal(status.error, 'foreground')
+
+  let calls = 0
+  let finish
+  globalThis.fetch = async path => {
+    assert.equal(path, '/api/operations')
+    calls++
+    return new Promise(resolve => { finish = () => resolve(Response.json({ code: 'unavailable' }, { status: 503 })) })
+  }
+  const background = app.runtime.loadOperations()
+  assert.equal(status.reads, 0)
+  finish()
+  await assert.rejects(background, { status: 503 })
+  assert.equal(status.error, 'foreground')
+
+  const pending = app.runtime.loadOperations()
+  const joined = manual()
+  assert.equal(calls, 2)
+  assert.equal(status.reads, 1)
+  assert.equal(status.error, '')
+  finish()
+  await Promise.all([assert.rejects(pending, { status: 503 }), joined])
+  assert.equal(status.reads, 0)
+  assert.equal(status.error, 'unavailable')
+
+  globalThis.fetch = async () => Response.json({ success: true, data: ['geo-update'] })
+  await manual()
+  assert.equal(status.error, '')
+  assert.deepEqual(app.runtime.operations.value, ['geo-update'])
 })
