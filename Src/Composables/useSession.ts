@@ -224,7 +224,8 @@ export function useSession(options: {
           await options.loadProfiles(true)
           failures = 0
         } catch (error) {
-          if ((error as ApiError)?.refreshTarget === 'refresh.nodes') {
+          const issue = error as ApiError
+          if (issue?.refreshTarget === 'refresh.nodes' && !issue.status) {
             // One warning per outage, only after two consecutive failed polls.
             if (++failures === 2) options.showNotice(t('refresh.poll'), 'warning')
           } else options.showError(error)

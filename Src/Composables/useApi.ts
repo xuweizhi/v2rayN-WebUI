@@ -9,6 +9,10 @@ const refreshTargets = new Map([
   ['/api/operations', 'refresh.operations'],
 ])
 
+function refreshTarget(path: string, init: ApiInit) {
+  if ((init.method || 'GET').toUpperCase() === 'GET') return refreshTargets.get(path.split('?')[0])
+}
+
 export function useApi(options: {
   getToken: () => string
   onUnauthorized: () => void
@@ -68,6 +72,8 @@ export function useApi(options: {
         error.code = payload?.code
         error.data = payload?.data
         error.status = response.status
+        // An expired session needs authentication feedback even after a successful save.
+        if (response.status !== 401) error.refreshTarget = refreshTarget(path, init)
         throw error
       }
       if (binary) {
@@ -90,9 +96,7 @@ export function useApi(options: {
       }
       if (error instanceof TypeError) {
         const failure = new Error(options.translateKey(networkFailureKey(base))) as ApiError
-        if ((init.method || 'GET').toUpperCase() === 'GET') {
-          failure.refreshTarget = refreshTargets.get(path.split('?')[0])
-        }
+        failure.refreshTarget = refreshTarget(path, init)
         throw failure
       }
       throw error

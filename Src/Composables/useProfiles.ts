@@ -542,14 +542,15 @@ export function useProfiles(options: ApiServices & {
         method: editingProfileId.value ? 'PUT' : 'POST', body,
       })
       showProfileForm.value = false
-      options.showNotice(options.operationMessage(result, 'profiles.saved'))
       try {
         await Promise.all([loadGroups(true), loadProfiles(true), options.loadStatus()])
       } catch (error) {
         const target = (error as ApiError)?.refreshTarget
         if (!target) throw error
         options.showNotice(t('refresh.afterSave', { target: t(target) }), 'warning')
+        return
       }
+      options.showNotice(options.operationMessage(result, 'profiles.saved'))
     } catch (error) {
       if (error instanceof SyntaxError) profileModalError.value = t('common.invalidJson')
       else options.showError(error)
