@@ -1,5 +1,5 @@
 import { onUnmounted, ref, watch, type Ref } from 'vue'
-import type { RequestApi, ErrorHandler, Notice, Translate } from './types'
+import type { ApiError, RequestApi, ErrorHandler, Notice, Translate } from './types'
 import { classifyLoginResponse, connectEstablishedSession } from './sessionFlow.ts'
 import { useApi, type ApiClient } from './useApi'
 import { sessionStorageKey } from './apiEndpoint'
@@ -19,7 +19,7 @@ export function useSession(options: {
   refreshData: () => Promise<void>
   loadConnectedData: () => Promise<void>
   resetSessionData: () => void
-  loadProfiles: () => Promise<void>
+  loadProfiles: (managedRefresh?: boolean) => Promise<void>
 }) {
   const t = options.t
   const managementKeyDraft = ref('')
@@ -215,8 +215,20 @@ export function useSession(options: {
   watch(options.authenticated, (connected) => {
     clearInterval(refreshTimer)
     if (connected) {
-      refreshTimer = setInterval(() => {
-        void options.loadProfiles().catch(options.showError)
+      let polling = false
+      let failures = 0
+      refreshTimer = setInterval(async () => {
+        if (polling) return
+        polling = true
+        try {
+          await options.loadProfiles(true)
+          failures = 0
+        } catch (error) {
+          if ((error as ApiError)?.refreshTarget === 'refresh.nodes') {
+            // One warning per outage, only after two consecutive failed polls.
+            if (++failures === 2) options.showNotice(t('refresh.poll'), 'warning')
+          } else options.showError(error)
+        } finally { polling = false }
       }, 8000)
     } else {
       options.closeEvents()

@@ -73,20 +73,20 @@ export function useProfiles(options: ApiServices & {
     coreTypes.value = editorOptions.value.coreTypes || []
   }
 
-  async function loadGroups() {
-    groups.value = await options.data('/api/profile-groups') || []
+  async function loadGroups(managedRefresh = false) {
+    groups.value = await options.data('/api/profile-groups', { managedRefresh }) || []
     if (!groups.value.some((group) => group.id === selectedGroup.value)) {
       selectedGroup.value = groups.value.find((group) => group.isCurrent)?.id || ''
     }
   }
 
-  async function loadProfiles() {
+  async function loadProfiles(managedRefresh = false) {
     const sequence = ++profilesLoadSequence
     const resultRevision = testResultRevision
     const groupId = selectedGroup.value
     const query = filter.value.trim()
     const path = options.queryPath('/api/profiles', { subscriptionId: groupId, filter: query })
-    const rows = await options.data(path) || []
+    const rows = await options.data(path, { managedRefresh }) || []
     if (sequence !== profilesLoadSequence || groupId !== selectedGroup.value || query !== filter.value.trim()) return
     const rowMap = new Map<string, Dict>(rows.map((row: Dict) => [row.indexId, row]))
     for (const [id, fields] of liveTestResults) {
@@ -543,7 +543,13 @@ export function useProfiles(options: ApiServices & {
       })
       showProfileForm.value = false
       options.showNotice(options.operationMessage(result, 'profiles.saved'))
-      await Promise.all([loadGroups(), loadProfiles(), options.loadStatus()])
+      try {
+        await Promise.all([loadGroups(true), loadProfiles(true), options.loadStatus()])
+      } catch (error) {
+        const target = (error as ApiError)?.refreshTarget
+        if (!target) throw error
+        options.showNotice(t('refresh.afterSave', { target: t(target) }), 'warning')
+      }
     } catch (error) {
       if (error instanceof SyntaxError) profileModalError.value = t('common.invalidJson')
       else options.showError(error)

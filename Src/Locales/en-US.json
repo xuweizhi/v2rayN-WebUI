@@ -1,4 +1,12 @@
 {
+  "refresh": {
+    "groups": "subscription groups",
+    "nodes": "node list",
+    "status": "runtime status",
+    "operations": "background tasks",
+    "afterSave": "Node saved, but refreshing {target} failed. Reload the page instead of saving again.",
+    "poll": "Automatic node list refresh failed. Nova will retry shortly."
+  },
   "polish": {
     "skipContent": "Skip to content",
     "discardChanges": "Discard unsaved changes and continue?",

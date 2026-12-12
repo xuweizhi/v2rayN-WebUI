@@ -1,11 +1,11 @@
 export type Dict = Record<string, any>
-export type ApiError = Error & { messageKey?: string; code?: string; data?: unknown; status?: number }
+export type ApiError = Error & { refreshTarget?: string; messageKey?: string; code?: string; data?: unknown; status?: number }
 export type NoticeKind = 'success' | 'info' | 'warning' | 'error'
 export type Translate = (...args: any[]) => any
 export type Notice = (message: string, kind?: NoticeKind) => void
 export type ErrorHandler = (error: unknown) => void
 
-export type ApiInit = Omit<RequestInit, 'body'> & { body?: unknown }
+export type ApiInit = Omit<RequestInit, 'body'> & { body?: unknown; managedRefresh?: boolean }
 export type RequestApi = (path: string, init?: ApiInit) => Promise<Dict>
 export type DataApi = (path: string, init?: ApiInit) => Promise<any>
 

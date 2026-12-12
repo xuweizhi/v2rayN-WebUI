@@ -38,7 +38,9 @@ export function useUiRequests(confirm: (message: string) => Promise<boolean>) {
     function track<T extends (path: string, ...args: any[]) => Promise<any>>(operation: T): T {
       return (async (path: string, ...args: any[]) => {
         const scope = requestScope(path)
-        if (!scope) return operation(path, ...args)
+        // Background reads have their own feedback policy. They must neither clear
+        // a foreground error nor publish it again through PageFeedback.
+        if (!scope || (args[0]?.managedRefresh && !args[0]?.method)) return operation(path, ...args)
         const revision = generation
         const status = state(scope)
         const write = !['GET', 'HEAD'].includes(String(args[0]?.method || 'GET').toUpperCase())
